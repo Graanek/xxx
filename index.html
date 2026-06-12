@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    /* ── CSS Custom Properties ── */
+    :root {
+      --color-primary:       #1E40AF;
+      --color-primary-hover: #1e3a9a;
+      --color-secondary:     #3B82F6;
+      --color-accent:        #D97706;
+      --color-bg:            #F8FAFC;
+      --color-surface:       #FFFFFF;
+      --color-surface-2:     #F1F5F9;
+      --color-muted:         #E9EEF6;
+      --color-border:        #DBEAFE;
+      --color-text:          #1E293B;
+      --color-text-muted:    #64748B;
+      --color-text-dim:      #94A3B8;
+      --color-success:       #059669;
+      --color-warning:       #D97706;
+      --color-danger:        #DC2626;
+      --color-info:          #0284C7;
+      --sidebar-width:       240px;
+      --sidebar-collapsed:   64px;
+      --header-height:       64px;
+      --radius-sm:           6px;
+      --radius-md:           10px;
+      --radius-lg:           14px;
+      --shadow-sm:           0 1px 3px rgba(30,64,175,.08), 0 1px 2px rgba(30,64,175,.05);
+      --shadow-md:           0 4px 12px rgba(30,64,175,.10), 0 2px 4px rgba(30,64,175,.06);
+      --shadow-lg:           0 10px 30px rgba(30,64,175,.12), 0 4px 8px rgba(30,64,175,.08);
+      --transition:          150ms ease;
+    }
+
+    [data-theme="dark"] {
+      --color-bg:         #0F172A;
+      --color-surface:    #1E293B;
+      --color-surface-2:  #263548;
+      --color-muted:      #334155;
+      --color-border:     #2D4A7A;
+      --color-text:       #F1F5F9;
+      --color-text-muted: #94A3B8;
+      --color-text-dim:   #64748B;
+      --shadow-sm:        0 1px 3px rgba(0,0,0,.3);
+      --shadow-md:        0 4px 12px rgba(0,0,0,.35);
+      --shadow-lg:        0 10px 30px rgba(0,0,0,.4);
+    }
+
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100dvh;
+      display: flex;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    ul, ol { list-style: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ── Skip Link ── */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 12px;
+      padding: 8px 16px;
+      background: var(--color-primary);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      z-index: 9999;
+      transition: top var(--transition);
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100dvh;
+      width: var(--sidebar-width);
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+      transition: width var(--transition), transform var(--transition), background var(--transition), border-color var(--transition);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar.collapsed { width: var(--sidebar-collapsed); }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--color-border);
+      min-height: var(--header-height);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--color-primary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .sidebar-logo-text {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--color-text);
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity var(--transition);
+    }
+
+    .sidebar.collapsed .sidebar-logo-text { opacity: 0; pointer-events: none; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--color-text-dim);
+      padding: 14px 20px 6px;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity var(--transition);
+    }
+    .sidebar.collapsed .sidebar-section-label { opacity: 0; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      margin: 2px 8px;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: var(--color-muted);
+      color: var(--color-text);
+    }
+
+    .nav-item.active {
+      background: #DBEAFE;
+      color: var(--color-primary);
+    }
+
+    [data-theme="dark"] .nav-item.active {
+      background: rgba(30,64,175,.25);
+      color: #93C5FD;
+    }
+
+    .nav-item svg { flex-shrink: 0; }
+
+    .nav-label {
+      opacity: 1;
+      transition: opacity var(--transition);
+    }
+    .sidebar.collapsed .nav-label { opacity: 0; pointer-events: none; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--color-accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      transition: opacity var(--transition);
+    }
+    .sidebar.collapsed .nav-badge { opacity: 0; }
+
+    .sidebar-footer {
+      padding: 12px 8px;
+      border-top: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .user-card:hover { background: var(--color-muted); }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .user-info { overflow: hidden; }
+    .user-name { font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .user-role { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; }
+    .sidebar.collapsed .user-info { display: none; }
+
+    /* ── Main Layout ── */
+    .layout {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      transition: margin-left var(--transition);
+    }
+    .sidebar.collapsed ~ .layout { margin-left: var(--sidebar-collapsed); }
+
+    /* ── Header ── */
+    .header {
+      position: sticky;
+      top: 0;
+      height: var(--header-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      z-index: 100;
+      transition: background var(--transition), border-color var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      transition: background var(--transition), color var(--transition);
+      flex-shrink: 0;
+    }
+    .header-toggle:hover { background: var(--color-muted); color: var(--color-text); }
+
+    .header-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--color-text-muted);
+      font-size: 13px;
+    }
+    .header-breadcrumb span:last-child { color: var(--color-text); font-weight: 500; }
+
+    .header-search {
+      margin-left: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .header-search svg {
+      position: absolute;
+      left: 10px;
+      color: var(--color-text-dim);
+      pointer-events: none;
+    }
+    .header-search input {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px 8px 34px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-text);
+      width: 220px;
+      transition: border-color var(--transition), width var(--transition), background var(--transition);
+      outline: none;
+    }
+    .header-search input:focus {
+      border-color: var(--color-secondary);
+      width: 280px;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+    .header-search input::placeholder { color: var(--color-text-dim); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      position: relative;
+      transition: background var(--transition), color var(--transition);
+    }
+    .icon-btn:hover { background: var(--color-muted); color: var(--color-text); }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px; right: 7px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      border: 1.5px solid var(--color-surface);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      transition: background var(--transition), color var(--transition);
+    }
+    .theme-toggle:hover { background: var(--color-muted); color: var(--color-text); }
+
+    /* ── Main Content ── */
+    .main {
+      flex: 1;
+      padding: 28px 28px 40px;
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .page-title { font-size: 22px; font-weight: 700; color: var(--color-text); }
+    .page-subtitle { font-size: 13px; color: var(--color-text-muted); margin-top: 2px; }
+
+    .page-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background var(--transition), box-shadow var(--transition), transform .1s;
+      line-height: 1;
+    }
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-sm); }
+
+    .btn-ghost {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+    .btn-ghost:hover { background: var(--color-muted); }
+
+    /* ── Date Range Tabs ── */
+    .range-tabs {
+      display: flex;
+      background: var(--color-muted);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+    .range-tab {
+      padding: 5px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      border: none;
+      background: none;
+      font-family: inherit;
+    }
+    .range-tab.active {
+      background: var(--color-surface);
+      color: var(--color-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── KPI Cards ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition), transform var(--transition), background var(--transition), border-color var(--transition);
+      cursor: default;
+    }
+    .kpi-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.blue   { background: #DBEAFE; color: var(--color-primary); }
+    .kpi-icon.green  { background: #D1FAE5; color: #059669; }
+    .kpi-icon.amber  { background: #FEF3C7; color: var(--color-accent); }
+    .kpi-icon.purple { background: #EDE9FE; color: #7C3AED; }
+
+    [data-theme="dark"] .kpi-icon.blue   { background: rgba(30,64,175,.25); color: #93C5FD; }
+    [data-theme="dark"] .kpi-icon.green  { background: rgba(5,150,105,.2);  color: #6EE7B7; }
+    [data-theme="dark"] .kpi-icon.amber  { background: rgba(217,119,6,.2);  color: #FCD34D; }
+    [data-theme="dark"] .kpi-icon.purple { background: rgba(124,58,237,.2); color: #C4B5FD; }
+
+    .kpi-menu {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-dim);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+    .kpi-menu:hover { background: var(--color-muted); color: var(--color-text-muted); }
+
+    .kpi-value {
+      font-family: 'Fira Code', monospace;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .kpi-trend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .kpi-trend.up   { color: var(--color-success); }
+    .kpi-trend.down { color: var(--color-danger); }
+
+    .kpi-trend-label { color: var(--color-text-muted); font-weight: 400; }
+
+    /* ── Charts Row ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: background var(--transition), border-color var(--transition);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 0;
+      gap: 12px;
+    }
+
+    .card-title { font-weight: 600; font-size: 15px; }
+    .card-subtitle { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+
+    .card-actions { display: flex; gap: 4px; align-items: center; }
+
+    .card-body { padding: 16px 20px 20px; }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    /* ── Legend ── */
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Bottom Row ── */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 3fr 1.2fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--transition);
+    }
+    thead th:hover { color: var(--color-text); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--color-muted);
+      transition: background var(--transition);
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--color-surface-2); }
+
+    tbody td { padding: 11px 14px; vertical-align: middle; }
+
+    .table-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .table-name { font-weight: 500; }
+    .table-email { font-size: 12px; color: var(--color-text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-success { background: #D1FAE5; color: #065F46; }
+    .badge-warning { background: #FEF3C7; color: #92400E; }
+    .badge-danger  { background: #FEE2E2; color: #991B1B; }
+    .badge-info    { background: #DBEAFE; color: #1E40AF; }
+    .badge-neutral { background: var(--color-muted); color: var(--color-text-muted); }
+
+    [data-theme="dark"] .badge-success { background: rgba(5,150,105,.2); color: #6EE7B7; }
+    [data-theme="dark"] .badge-warning { background: rgba(217,119,6,.2); color: #FCD34D; }
+    [data-theme="dark"] .badge-danger  { background: rgba(220,38,38,.2); color: #FCA5A5; }
+    [data-theme="dark"] .badge-info    { background: rgba(30,64,175,.25); color: #93C5FD; }
+
+    .amount {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .amount.positive { color: var(--color-success); }
+    .amount.negative { color: var(--color-danger); }
+
+    /* ── Stats List (right side) ── */
+    .stats-list { display: flex; flex-direction: column; gap: 0; }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--color-muted);
+    }
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-icon-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-content { flex: 1; min-width: 0; }
+    .stat-name { font-size: 13px; font-weight: 500; }
+    .stat-sub  { font-size: 11px; color: var(--color-text-muted); }
+    .stat-val  { font-family: 'Fira Code', monospace; font-size: 14px; font-weight: 600; text-align: right; }
+
+    /* ── Progress Bar ── */
+    .progress-list { display: flex; flex-direction: column; gap: 14px; }
+    .progress-item {}
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .progress-label { font-size: 13px; font-weight: 500; }
+    .progress-pct { font-size: 12px; font-family: 'Fira Code', monospace; color: var(--color-text-muted); }
+    .progress-track {
+      height: 6px;
+      background: var(--color-muted);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Quick Links / Nav Cards ── */
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .quick-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: box-shadow var(--transition), transform var(--transition), background var(--transition), border-color var(--transition);
+      text-decoration: none;
+      color: inherit;
+    }
+    .quick-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+      border-color: var(--color-secondary);
+    }
+    .quick-card:focus-visible {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
+
+    .quick-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quick-label { font-size: 13px; font-weight: 600; text-align: center; }
+    .quick-meta  { font-size: 11px; color: var(--color-text-muted); text-align: center; }
+
+    /* ── Activity Feed ── */
+    .activity-feed { display: flex; flex-direction: column; gap: 0; }
+
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-muted);
+      align-items: flex-start;
+    }
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .activity-text { flex: 1; }
+    .activity-desc { font-size: 13px; line-height: 1.5; }
+    .activity-desc strong { font-weight: 600; }
+    .activity-time { font-size: 11px; color: var(--color-text-dim); margin-top: 2px; }
+
+    /* ── Overlay (mobile) ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.4);
+      z-index: 150;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-links { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 1024px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .bottom-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width) !important;
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .overlay.active { display: block; }
+      .layout { margin-left: 0 !important; }
+      .main { padding: 16px 16px 32px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .quick-links { grid-template-columns: repeat(2, 1fr); }
+      .page-actions { display: none; }
+      .header-search input { width: 160px; }
+      .header-search input:focus { width: 200px; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .quick-links { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+      }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-text-dim); }
+
+    /* ── Focus ── */
+    :focus-visible {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="overlay" id="overlay" onclick="closeSidebar()" aria-hidden="true"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </div>
+    <span class="sidebar-logo-text">Nexus</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav" aria-label="Primary navigation">
+    <div class="sidebar-section-label">Overview</div>
+
+    <a href="index.html" class="nav-item active" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span class="nav-label">Dashboard</span>
+    </a>
+
+    <a href="analytics.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      <span class="nav-label">Analytics</span>
+    </a>
+
+    <a href="reports.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      <span class="nav-label">Reports</span>
+    </a>
+
+    <div class="sidebar-section-label">Manage</div>
+
+    <a href="projects.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span class="nav-label">Projects</span>
+      <span class="nav-badge">4</span>
+    </a>
+
+    <a href="users.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span class="nav-label">Users</span>
+    </a>
+
+    <a href="tasks.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 11 12 14 22 4"/>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <span class="nav-label">Tasks</span>
+    </a>
+
+    <a href="messages.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span class="nav-label">Messages</span>
+      <span class="nav-badge">12</span>
+    </a>
+
+    <div class="sidebar-section-label">System</div>
+
+    <a href="settings.html" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93A10 10 0 1 0 4.93 19.07 10 10 0 0 0 19.07 4.93z" opacity=".3"/>
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      <span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <!-- User Footer -->
+  <div class="sidebar-footer">
+    <div class="user-card" role="button" tabindex="0" aria-label="User profile">
+      <div class="user-avatar" aria-hidden="true">MG</div>
+      <div class="user-info">
+        <div class="user-name">Mateusz G.</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main Layout ── -->
+<div class="layout">
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <button class="header-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    <nav class="header-breadcrumb" aria-label="Breadcrumb">
+      <span>Nexus</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>Dashboard</span>
+    </nav>
+
+    <div class="header-search" role="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="search" placeholder="Search..." aria-label="Search">
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" aria-label="Notifications (3 unread)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="notif-dot" aria-hidden="true"></span>
+      </button>
+
+      <button class="icon-btn" aria-label="Help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </button>
+
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome back, Mateusz. Here's what's happening.</p>
+      </div>
+      <div class="page-actions">
+        <div class="range-tabs" role="group" aria-label="Time range">
+          <button class="range-tab" onclick="setRange(this,'7d')" type="button">7D</button>
+          <button class="range-tab active" onclick="setRange(this,'30d')" type="button">30D</button>
+          <button class="range-tab" onclick="setRange(this,'90d')" type="button">90D</button>
+          <button class="range-tab" onclick="setRange(this,'1y')" type="button">1Y</button>
+        </div>
+        <button class="btn btn-ghost" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/>
+            <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/>
+          </svg>
+          Export
+        </button>
+        <button class="btn btn-primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Links -->
+    <section aria-label="Quick navigation">
+      <div class="quick-links">
+        <a href="analytics.html" class="quick-card" aria-label="Analytics — view detailed metrics">
+          <div class="quick-icon" style="background:#DBEAFE;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <span class="quick-label">Analytics</span>
+          <span class="quick-meta">Traffic &amp; trends</span>
+        </a>
+
+        <a href="reports.html" class="quick-card" aria-label="Reports — generate and download reports">
+          <div class="quick-icon" style="background:#D1FAE5;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <span class="quick-label">Reports</span>
+          <span class="quick-meta">Exports &amp; PDFs</span>
+        </a>
+
+        <a href="projects.html" class="quick-card" aria-label="Projects — manage active projects">
+          <div class="quick-icon" style="background:#FEF3C7;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <span class="quick-label">Projects</span>
+          <span class="quick-meta">4 active</span>
+        </a>
+
+        <a href="users.html" class="quick-card" aria-label="Users — manage team members">
+          <div class="quick-icon" style="background:#EDE9FE;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <span class="quick-label">Users</span>
+          <span class="quick-meta">248 members</span>
+        </a>
+
+        <a href="settings.html" class="quick-card" aria-label="Settings — configure the application">
+          <div class="quick-icon" style="background:#FCE7F3;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DB2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </div>
+          <span class="quick-label">Settings</span>
+          <span class="quick-meta">System config</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section aria-label="Key performance indicators">
+      <div class="kpi-grid">
+        <!-- Revenue -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon blue" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <button class="kpi-menu" aria-label="More options for Revenue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          </div>
+          <div class="kpi-value">$48,295</div>
+          <div class="kpi-label">Monthly Revenue</div>
+          <div class="kpi-trend up" aria-label="12.5% increase from last month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+            12.5%
+            <span class="kpi-trend-label">vs last month</span>
+          </div>
+        </div>
+
+        <!-- Active Users -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon green" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <button class="kpi-menu" aria-label="More options for Active Users">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          </div>
+          <div class="kpi-value">3,842</div>
+          <div class="kpi-label">Active Users</div>
+          <div class="kpi-trend up" aria-label="8.1% increase from last month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+            8.1%
+            <span class="kpi-trend-label">vs last month</span>
+          </div>
+        </div>
+
+        <!-- Conversion -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon amber" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                <polyline points="16 7 22 7 22 13"/>
+              </svg>
+            </div>
+            <button class="kpi-menu" aria-label="More options for Conversion Rate">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          </div>
+          <div class="kpi-value">4.63%</div>
+          <div class="kpi-label">Conversion Rate</div>
+          <div class="kpi-trend down" aria-label="1.2% decrease from last month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+            1.2%
+            <span class="kpi-trend-label">vs last month</span>
+          </div>
+        </div>
+
+        <!-- Performance -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon purple" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+            </div>
+            <button class="kpi-menu" aria-label="More options for Avg Response Time">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          </div>
+          <div class="kpi-value">142ms</div>
+          <div class="kpi-label">Avg Response Time</div>
+          <div class="kpi-trend up" aria-label="23% improvement from last month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+            23%
+            <span class="kpi-trend-label">improvement</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section aria-label="Charts">
+      <div class="charts-row">
+
+        <!-- Revenue Trend -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Revenue Trend</div>
+              <div class="card-subtitle">Monthly recurring revenue vs target</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px;" type="button">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/>
+                  <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/>
+                </svg>
+                CSV
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend" aria-hidden="true">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#1E40AF;"></div>
+                Revenue
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#3B82F6;border:2px dashed #3B82F6;background:transparent;width:16px;height:0;border-radius:0;margin:auto 0;"></div>
+                Target
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:240px;">
+              <canvas id="revenueChart" aria-label="Revenue trend line chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Traffic Channels -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Traffic Sources</div>
+              <div class="card-subtitle">Sessions by channel</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height:200px;margin-bottom:16px;">
+              <canvas id="trafficChart" aria-label="Traffic sources donut chart" role="img"></canvas>
+            </div>
+            <div class="progress-list" aria-label="Traffic source breakdown">
+              <div class="progress-item">
+                <div class="progress-header">
+                  <span class="progress-label">Organic Search</span>
+                  <span class="progress-pct">42%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:42%;background:#1E40AF;"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-header">
+                  <span class="progress-label">Direct</span>
+                  <span class="progress-pct">28%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:28%;background:#3B82F6;"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-header">
+                  <span class="progress-label">Social Media</span>
+                  <span class="progress-pct">18%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:18%;background:#D97706;"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-header">
+                  <span class="progress-label">Referral</span>
+                  <span class="progress-pct">12%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:12%;background:#7C3AED;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Bottom Row: Table + Activity -->
+    <section aria-label="Recent data">
+      <div class="bottom-row">
+
+        <!-- Recent Transactions Table -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Transactions</div>
+              <div class="card-subtitle">Latest 8 transactions across all accounts</div>
+            </div>
+            <div class="card-actions">
+              <a href="reports.html" class="btn btn-ghost" style="padding:5px 12px;font-size:12px;">View all</a>
+            </div>
+          </div>
+          <div class="card-body" style="padding-top:12px;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col" aria-sort="none">Customer</th>
+                    <th scope="col" aria-sort="none">Project</th>
+                    <th scope="col" aria-sort="descending">Amount</th>
+                    <th scope="col" aria-sort="none">Status</th>
+                    <th scope="col" aria-sort="none">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="table-user">
+                        <div class="table-avatar" style="background:linear-gradient(135deg,#1E40AF,#3B82F6);" aria-hidden="true">AK</div>
+                        <div>
+                          <div class="table-name">Alex Kim</div>
+                          <div class="table-email">alex@acme.co</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Enterprise License</td>
+                    <td><span class="amount positive">+$4,200</span></td>
+                    <td><span class="badge badge-success">Paid</span></td>
+                    <td style="color:var(--color-text-muted);font-size:12px;">Jun 12</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-user">
+                        <div class="table-avatar" style="background:linear-gradient(135deg,#059669,#34D399);" aria-hidden="true">SL</div>
+                        <div>
+                          <div class="table-name">Sofia López</div>
+                          <div class="table-email">sofia@nexus.io</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Pro Plan (Annual)</td>
+                    <td><span class="amount positive">+$1,188</span></td>
+                    <td><span class="badge badge-success">Paid</span></td>
+                    <td style="color:var(--color-text-muted);font-size:12px;">Jun 11</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-user">
+                        <div class="table-avatar" style="background:linear-gradient(135deg,#D97706,#FBBF24);" aria-hidden="true">TW</div>
+                        <div>
+                          <div class="table-name">Tom White</div>
+                          <div class="table-email">tom@widgets.dev</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Consulting</td>
+                    <td><span class="amount">$3,500</span></td>
+                    <td><span class="badge badge-warning">Pending</span></td>
+                    <td style="color:var(--color-text-muted);font-size:12px;">Jun 10</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-user">
+                        <div class="table-avatar" style="background:linear-gradient(135deg,#7C3AED,#A78BFA);" aria-hidden="true">PN</div>
+                        <div>
+                          <div class="table-name">Priya Nair</div>
+                          <div class="table-email">p.nair@scale.ai</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Team Plan ×12</td>
+                    <td><span class="amount positive">+$2,760</span></td>
+                    <td><span class="badge badge-success">Paid</span></td>
+                    <td style="color:var(--color-text-muted);font-size:12px;">Jun 10</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-user">
+                        <div class="table-avatar" style="background:linear-gradient(135deg,#DC2626,#F87171);" aria-hidden="true">JM</div>
+                        <div>
+                          <div class="table-name">James Moore</div>
+                          <div class="table-email">james@startup.vc</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Starter Plan</td>
+                    <td><span class="amount negative">-$49</span></td>
+                    <td><span class="badge badge-danger">Refunded</span></td>
+                    <td style="color:var(--color-text-muted);font-size:12px;">Jun 9</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-user">
+                        <div class="table-avatar" style="background:linear-gradient(135deg,#0284C7,#38BDF8);" aria-hidden="true">EC</div>
+                        <div>
+                          <div class="table-name">Emma Chen</div>
+                          <div class="table-email">emma@cloudco.io</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>API Credits</td>
+                    <td><span class="amount positive">+$850</span></td>
+                    <td><span class="badge badge-info">Processing</span></td>
+                    <td style="color:var(--color-text-muted);font-size:12px;">Jun 9</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Activity Feed</div>
+              <div class="card-subtitle">Team activity in real time</div>
+            </div>
+          </div>
+          <div class="card-body" style="padding-top:12px;">
+            <div class="activity-feed" aria-label="Recent activity">
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:linear-gradient(135deg,#1E40AF,#3B82F6);" aria-hidden="true">MG</div>
+                <div class="activity-text">
+                  <div class="activity-desc"><strong>You</strong> deployed v2.4.1 to production</div>
+                  <div class="activity-time">2 minutes ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:linear-gradient(135deg,#059669,#34D399);" aria-hidden="true">SL</div>
+                <div class="activity-text">
+                  <div class="activity-desc"><strong>Sofia</strong> completed the Q2 Report</div>
+                  <div class="activity-time">18 minutes ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:linear-gradient(135deg,#D97706,#FBBF24);" aria-hidden="true">TW</div>
+                <div class="activity-text">
+                  <div class="activity-desc"><strong>Tom</strong> added 3 new users to <strong>Project Alpha</strong></div>
+                  <div class="activity-time">45 minutes ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:linear-gradient(135deg,#7C3AED,#A78BFA);" aria-hidden="true">PN</div>
+                <div class="activity-text">
+                  <div class="activity-desc"><strong>Priya</strong> approved the design review</div>
+                  <div class="activity-time">1 hour ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:linear-gradient(135deg,#0284C7,#38BDF8);" aria-hidden="true">EC</div>
+                <div class="activity-text">
+                  <div class="activity-desc"><strong>Emma</strong> updated billing settings</div>
+                  <div class="activity-time">2 hours ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:linear-gradient(135deg,#DC2626,#F87171);" aria-hidden="true">JM</div>
+                <div class="activity-text">
+                  <div class="activity-desc"><strong>James</strong> closed ticket <strong>#1429</strong></div>
+                  <div class="activity-time">3 hours ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Channel Performance Bar Chart -->
+    <section aria-label="Channel performance">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Channel Performance</div>
+            <div class="card-subtitle">Sessions and conversions by acquisition channel — last 30 days</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-legend" aria-hidden="true">
+            <div class="legend-item"><div class="legend-dot" style="background:#1E40AF;"></div>Sessions</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#D97706;"></div>Conversions</div>
+          </div>
+          <div class="chart-wrap" style="height:220px;">
+            <canvas id="channelChart" aria-label="Channel performance grouped bar chart" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  /* ── Sidebar Toggle ── */
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  let isMobile = () => window.innerWidth <= 768;
+
+  function toggleSidebar() {
+    if (isMobile()) {
+      sidebar.classList.toggle('mobile-open');
+      overlay.classList.toggle('active');
+      toggleBtn.setAttribute('aria-expanded', sidebar.classList.contains('mobile-open'));
+    } else {
+      sidebar.classList.toggle('collapsed');
+      const expanded = !sidebar.classList.contains('collapsed');
+      toggleBtn.setAttribute('aria-expanded', expanded);
+    }
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove('mobile-open');
+    overlay.classList.remove('active');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  window.addEventListener('resize', () => {
+    if (!isMobile()) {
+      sidebar.classList.remove('mobile-open');
+      overlay.classList.remove('active');
+    }
+  });
+
+  /* ── Theme Toggle ── */
+  const html = document.documentElement;
+  const sunIcon  = document.getElementById('iconSun');
+  const moonIcon = document.getElementById('iconMoon');
+
+  function applyTheme(theme) {
+    html.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    sunIcon.style.display  = theme === 'dark' ? 'block' : 'none';
+    moonIcon.style.display = theme === 'dark' ? 'none'  : 'block';
+    updateChartTheme(theme);
+  }
+
+  function toggleTheme() {
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  const savedTheme = localStorage.getItem('theme') ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+
+  /* ── Range Tabs ── */
+  function setRange(el, range) {
+    document.querySelectorAll('.range-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* ── Chart Helpers ── */
+  function gridColor() {
+    return html.getAttribute('data-theme') === 'dark'
+      ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.05)';
+  }
+  function tickColor() {
+    return html.getAttribute('data-theme') === 'dark' ? '#94A3B8' : '#64748B';
+  }
+
+  const charts = {};
+
+  /* ── Revenue Line Chart ── */
+  function buildRevenueChart() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const data   = [28400,31200,29800,34100,36700,38200,41500,39800,43200,45100,46800,48295];
+    const target = [30000,32000,34000,36000,38000,40000,42000,44000,46000,48000,50000,52000];
+
+    const grad = ctx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(30,64,175,.2)');
+    grad.addColorStop(1, 'rgba(30,64,175,0)');
+
+    charts.revenue = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Revenue',
+            data,
+            borderColor: '#1E40AF',
+            backgroundColor: grad,
+            borderWidth: 2,
+            pointBackgroundColor: '#1E40AF',
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            tension: .4,
+            fill: true,
+          },
+          {
+            label: 'Target',
+            data: target,
+            borderColor: '#3B82F6',
+            borderDash: [6,4],
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: .4,
+            fill: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,23,42,.9)',
+            titleColor: '#94A3B8',
+            bodyColor: '#F1F5F9',
+            borderColor: 'rgba(59,130,246,.3)',
+            borderWidth: 1,
+            padding: 10,
+            callbacks: {
+              label: ctx => `  ${ctx.dataset.label}: $${ctx.raw.toLocaleString()}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor(), drawBorder: false },
+            ticks: { color: tickColor(), font: { family: 'Fira Code', size: 11 } }
+          },
+          y: {
+            grid: { color: gridColor(), drawBorder: false },
+            ticks: {
+              color: tickColor(),
+              font: { family: 'Fira Code', size: 11 },
+              callback: v => '$' + (v/1000).toFixed(0) + 'k'
+            }
+          }
+        }
+      }
+    });
+  }
+
+  /* ── Traffic Donut Chart ── */
+  function buildTrafficChart() {
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    charts.traffic = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Organic Search', 'Direct', 'Social Media', 'Referral'],
+        datasets: [{
+          data: [42, 28, 18, 12],
+          backgroundColor: ['#1E40AF','#3B82F6','#D97706','#7C3AED'],
+          borderWidth: 0,
+          hoverOffset: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,23,42,.9)',
+            titleColor: '#94A3B8',
+            bodyColor: '#F1F5F9',
+            borderColor: 'rgba(59,130,246,.3)',
+            borderWidth: 1,
+            padding: 10,
+            callbacks: { label: ctx => `  ${ctx.label}: ${ctx.raw}%` }
+          }
+        }
+      }
+    });
+  }
+
+  /* ── Channel Bar Chart ── */
+  function buildChannelChart() {
+    const ctx = document.getElementById('channelChart').getContext('2d');
+    const labels = ['Organic','Paid Search','Social','Email','Referral','Direct'];
+    charts.channel = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Sessions',
+            data: [12400, 8200, 5600, 4100, 3800, 9300],
+            backgroundColor: 'rgba(30,64,175,.8)',
+            borderRadius: 4,
+            borderSkipped: false,
+            barPercentage: .7,
+            categoryPercentage: .6,
+          },
+          {
+            label: 'Conversions',
+            data: [573, 492, 178, 328, 114, 279],
+            backgroundColor: 'rgba(217,119,6,.8)',
+            borderRadius: 4,
+            borderSkipped: false,
+            barPercentage: .7,
+            categoryPercentage: .6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,23,42,.9)',
+            titleColor: '#94A3B8',
+            bodyColor: '#F1F5F9',
+            borderColor: 'rgba(59,130,246,.3)',
+            borderWidth: 1,
+            padding: 10,
+            callbacks: {
+              label: ctx => `  ${ctx.dataset.label}: ${ctx.raw.toLocaleString()}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: tickColor(), font: { family: 'Fira Sans', size: 12 } }
+          },
+          y: {
+            grid: { color: gridColor(), drawBorder: false },
+            ticks: { color: tickColor(), font: { family: 'Fira Code', size: 11 } }
+          }
+        }
+      }
+    });
+  }
+
+  function updateChartTheme(theme) {
+    Object.values(charts).forEach(chart => {
+      if (!chart) return;
+      const scales = chart.options.scales;
+      if (scales) {
+        Object.values(scales).forEach(s => {
+          if (s.grid) s.grid.color = gridColor();
+          if (s.ticks) s.ticks.color = tickColor();
+        });
+      }
+      chart.update('none');
+    });
+  }
+
+  /* ── Init ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    buildRevenueChart();
+    buildTrafficChart();
+    buildChannelChart();
+  });
+</script>
+</body>
+</html>
